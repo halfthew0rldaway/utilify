@@ -1,4 +1,4 @@
-const CACHE_NAME = 'utilify-shell-v5.0.0';
+const CACHE_NAME = 'utilify-shell-v5.1.0';
 const SHELL_ASSETS = [
     './',
     './index.html',
@@ -11,6 +11,7 @@ const SHELL_ASSETS = [
     './assets/js/toast.js',
     './assets/js/registry.js',
     './assets/js/search.js',
+    './assets/js/layered-text.js',
     './assets/js/transitions.js',
     './assets/js/app.js',
     './assets/js/handoff.js'

@@ -31,6 +31,16 @@ const Transitions = (() => {
                 });
                 node.parentNode.replaceChild(frag, node);
             } else if (node.nodeType === Node.ELEMENT_NODE) {
+                if (node.hasAttribute('data-layered-text')) {
+                    const mask = document.createElement('span');
+                    mask.className = 'hero-word-mask';
+                    const inner = document.createElement('span');
+                    inner.className = 'hero-word';
+                    node.parentNode.insertBefore(mask, node);
+                    inner.appendChild(node);
+                    mask.appendChild(inner);
+                    return;
+                }
                 Array.from(node.childNodes).forEach(walk);
             }
         };
@@ -84,8 +94,11 @@ const Transitions = (() => {
             document.body.appendChild(progressBar);
         }
 
+        const header = document.querySelector('.site-header');
         const heroWelcome = document.querySelector('.hero-welcome');
         const heroHeading = heroWelcome ? heroWelcome.querySelector('h1') : null;
+        const featuredLead = document.querySelector('#featured .featured-lead');
+        const featuredGrid = document.querySelector('#featured .featured-secondary-grid');
         const privacyList = document.querySelector('#privacy .privacy-list');
 
         let ticking = false;
@@ -96,6 +109,10 @@ const Transitions = (() => {
             const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
             const pct = Math.min(1, Math.max(0, y / maxScroll));
             progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+
+            if (header) {
+                header.classList.toggle('is-scrolled', y > 24);
+            }
 
             if (heroWelcome && heroHeading) {
                 const h = heroWelcome.offsetHeight || vh;
@@ -110,6 +127,18 @@ const Transitions = (() => {
                     heroHeading.style.transform = '';
                     heroHeading.style.opacity = '';
                 }
+            }
+
+            if (featuredLead && featuredGrid && window.innerWidth > 960) {
+                const rect = featuredLead.getBoundingClientRect();
+                if (rect.bottom > -120 && rect.top < vh + 120) {
+                    const delta = Math.max(-1, Math.min(1, (rect.top + rect.height / 2 - vh / 2) / vh));
+                    featuredLead.style.transform = `translate3d(0, ${(delta * -7).toFixed(1)}px, 0)`;
+                    featuredGrid.style.transform = `translate3d(0, ${(delta * 7).toFixed(1)}px, 0)`;
+                }
+            } else if (featuredLead && featuredGrid) {
+                featuredLead.style.transform = '';
+                featuredGrid.style.transform = '';
             }
 
             if (privacyList && window.innerWidth > 960) {
@@ -251,15 +280,132 @@ const Transitions = (() => {
         map.forEach((_, section) => observer.observe(section));
     }
 
+    function initNavIndicator() {
+        const nav = document.querySelector('.site-nav');
+        if (!nav || prefersReduced()) return;
+        const links = Array.from(nav.querySelectorAll('.nav-link'));
+        if (!links.length) return;
+
+        let ind = nav.querySelector('.nav-indicator');
+        if (!ind) {
+            ind = document.createElement('span');
+            ind.className = 'nav-indicator';
+            ind.setAttribute('aria-hidden', 'true');
+            nav.appendChild(ind);
+            nav.classList.add('has-nav-indicator');
+        }
+
+        let hovered = null;
+        const sync = () => {
+            const target = hovered || nav.querySelector('.nav-link.active');
+            if (!target || target.offsetWidth === 0) {
+                ind.style.opacity = '0';
+                return;
+            }
+            const inset = 12;
+            const w = Math.max(12, target.offsetWidth - inset * 2);
+            ind.style.opacity = '1';
+            ind.style.width = `${w}px`;
+            ind.style.transform = `translate3d(${target.offsetLeft + inset}px, 0, 0)`;
+        };
+
+        links.forEach(link => {
+            link.addEventListener('pointerenter', () => { hovered = link; sync(); });
+            link.addEventListener('focus', () => { hovered = link; sync(); });
+        });
+        nav.addEventListener('pointerleave', () => { hovered = null; sync(); });
+        nav.addEventListener('focusout', (e) => {
+            if (!nav.contains(e.relatedTarget)) { hovered = null; sync(); }
+        });
+
+        const obs = new MutationObserver(() => requestAnimationFrame(sync));
+        links.forEach(l => obs.observe(l, { attributes: true, attributeFilter: ['class'] }));
+        window.addEventListener('resize', sync, { passive: true });
+        requestAnimationFrame(sync);
+    }
+
+    function initViewTogglePill() {
+        document.querySelectorAll('.view-toggle').forEach(group => {
+            if (group.dataset.pillInit) return;
+            group.dataset.pillInit = '1';
+            group.classList.add('has-pill');
+
+            const pill = document.createElement('span');
+            pill.className = 'view-toggle-pill';
+            pill.setAttribute('aria-hidden', 'true');
+            group.prepend(pill);
+
+            const sync = () => {
+                const active = group.querySelector('button.active');
+                if (!active || active.offsetWidth === 0) {
+                    pill.style.opacity = '0';
+                    return;
+                }
+                pill.style.opacity = '1';
+                pill.style.width = `${active.offsetWidth}px`;
+                pill.style.transform = `translate3d(${active.offsetLeft - 2}px, 0, 0)`;
+            };
+
+            group.addEventListener('click', () => requestAnimationFrame(sync));
+            const obs = new MutationObserver(() => requestAnimationFrame(sync));
+            obs.observe(group, { subtree: true, attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('resize', sync, { passive: true });
+            requestAnimationFrame(sync);
+        });
+    }
+
+    function initMagneticControls() {
+        if (prefersReduced() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        document.querySelectorAll('.magnetic').forEach(el => {
+            if (el.dataset.magInit) return;
+            el.dataset.magInit = '1';
+            el.addEventListener('pointermove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
+                const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 4;
+                el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            }, { passive: true });
+            el.addEventListener('pointerleave', () => {
+                el.style.transform = '';
+            });
+        });
+    }
+
+    function initLayeredEditorial() {
+        if (typeof LayeredText === 'undefined') return;
+        LayeredText.initAll();
+        // Play one subtle kinetic editorial beat on the hero italic accent after initial word cascade settles
+        const heroAccent = document.querySelector('.hero-welcome [data-layered-text]');
+        if (heroAccent && !prefersReduced()) {
+            const inst = LayeredText.mount(heroAccent);
+            setTimeout(() => {
+                if (inst && typeof inst.triggerOnce === 'function') {
+                    inst.triggerOnce(1100);
+                } else {
+                    heroAccent.classList.add('is-layered-active');
+                    setTimeout(() => {
+                        if (!heroAccent.matches(':hover') && document.activeElement !== heroAccent) {
+                            heroAccent.classList.remove('is-layered-active');
+                        }
+                    }, 1100);
+                }
+            }, 950);
+        }
+    }
+
     function init() {
         initHeroWordCascade();
+        initLayeredEditorial();
         initReveals();
         initScrollChoreography();
         initSurfaceSheen();
         initSharedElementLinks();
         initCategoryRail();
         initSegmentedPills();
+        initViewTogglePill();
         initScrollSpy();
+        initNavIndicator();
+        initMagneticControls();
     }
 
     return { init, refreshPills: initSegmentedPills };

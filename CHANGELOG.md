@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0 — 2026-12-18 (Editorial Motion, LayeredText & Component Craft)
+- **Editorial `LayeredText` Kinetic Typography (`assets/js/layered-text.js`):** Added an accessible, dependency-free vertical stacked-slot kinetic typography module honoring `Instrument Serif` + italic signal-red inflection, keyboard focus, touch toggle, `AbortController` teardown, and `prefers-reduced-motion` fallback — integrated with restraint on the hero italic pivot (`build, write,`) and editorial section headings.
+- **Scroll Choreography & Tactile Materiality:** Added ultra-subtle inline SVG print paper grain, scroll-linked masthead elevation (`.site-header.is-scrolled`), gliding `.nav-indicator` underline in `.site-nav`, subtle opposing desktop scroll depth on the Featured spread, and top-edge hairline pointer luminance on `.surface-sheen` cards.
+- **Premium Index & Component Polish:** Added animated vertical signal-red hover rails + smooth `translateX(8px)` hover glide on `.tool-card-wrap`, gliding ink pill on the `Grid / List` view toggle, spring heart-pop feedback on favorites, and subtle `±3px` magnetic micro-pull on primary header controls.
+- **Service Worker:** Cached `assets/js/layered-text.js` and bumped shell cache to `utilify-shell-v5.1.0`.
+
 ## 5.0.0 — 2026-12-18 (50 Local-First Tools & Platform Upgrades)
 - **Creator & Publishing Studio (4 new tools):** Added Screenshot Studio (`screenshot-frame`), Watermark & Proofing Studio (`watermark-studio`), Favicon & App Icon Pack (`favicon-generator` with binary `.ico` + ZIP generator), and Social Card Previewer (`og-preview` with escaped Open Graph/Twitter HTML tags).
 - **Developer & Sysadmin Utilities (4 new tools):** Added cURL to Fetch (`curl-converter` with 1-click auth secret redaction), YAML ↔ JSON Converter (`yaml-json` bidirectional pure-JS parser), 2FA TOTP Authenticator (`totp-generator` with Web Crypto RFC 6238 HMAC + live countdown ring), and Unix Chmod Calculator (`chmod-calculator`).

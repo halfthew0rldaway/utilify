@@ -361,7 +361,14 @@ const App = (() => {
                 e.preventDefault();
                 e.stopPropagation();
                 toggleFavorite(btn.dataset.slug);
-                Toast.show(isFavorite(btn.dataset.slug) ? 'Added to favorites' : 'Removed from favorites');
+                const nowFav = isFavorite(btn.dataset.slug);
+                if (nowFav) {
+                    btn.classList.remove('just-favorited');
+                    void btn.offsetWidth;
+                    btn.classList.add('just-favorited');
+                    setTimeout(() => btn.classList.remove('just-favorited'), 400);
+                }
+                Toast.show(nowFav ? 'Added to favorites' : 'Removed from favorites');
                 if (activeCategory === 'favorites') filterAndSort();
             });
         });

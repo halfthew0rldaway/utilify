@@ -77,7 +77,16 @@
     background: var(--color-bg);
     border-bottom: 1px solid var(--color-border);
     transition: background-color var(--duration-normal) var(--ease-out),
-        border-color var(--duration-normal) var(--ease-out);
+        border-color var(--duration-normal) var(--ease-out),
+        box-shadow var(--duration-normal) var(--ease-out);
+}
+
+.site-header.is-scrolled {
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom-color: var(--color-border-hover);
+    box-shadow: 0 4px 20px -12px rgba(20, 20, 19, 0.14);
 }
 
 .site-header .header-inner {
@@ -502,23 +511,28 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: clamp(1.05rem, 1.6vw, 1.45rem);
+    padding: clamp(1.2rem, 1.8vw, 1.75rem);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-left: 3px solid var(--signal);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-surface);
     min-width: 0;
-    transition: transform var(--duration-fast) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out),
+    will-change: transform;
+    transition: transform var(--duration-normal) var(--ease-expo),
+        box-shadow var(--duration-normal) var(--ease-expo),
         border-color var(--duration-fast) var(--ease-out);
 }
 
 .featured-lead:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     box-shadow: var(--shadow-lg);
     border-color: var(--color-border-hover);
     border-left-color: var(--signal);
+}
+
+.featured-lead:active {
+    transform: translateY(-1px) scale(0.995);
 }
 
 .featured-lead .lead-category {
@@ -571,20 +585,25 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: clamp(0.85rem, 1.25vw, 1.15rem);
+    padding: clamp(0.95rem, 1.35vw, 1.3rem);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
     min-width: 0;
     transition: border-color var(--duration-fast) var(--ease-out),
-        transform var(--duration-fast) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out);
+        transform var(--duration-normal) var(--ease-expo),
+        box-shadow var(--duration-normal) var(--ease-expo);
 }
 
 .featured-tile:hover {
     border-color: var(--color-border-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.featured-tile:active {
+    transform: translateY(0) scale(0.994);
 }
 
 .featured-tile-head {
@@ -762,24 +781,48 @@
 }
 
 .view-toggle {
+    position: relative;
     display: inline-flex;
+    padding: 2px;
+    background: var(--paper-sunken);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     overflow: hidden;
 }
 
-.view-toggle button {
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 0.875rem;
-    color: var(--color-text-secondary);
-    background: transparent;
-    transition: background-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out);
+.view-toggle .view-toggle-pill {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    height: calc(100% - 4px);
+    background: var(--color-text);
+    border-radius: 1px;
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 280ms var(--ease-expo),
+        width 280ms var(--ease-expo),
+        opacity 160ms var(--ease-out);
 }
 
-.view-toggle button.active {
+.view-toggle button {
+    position: relative;
+    z-index: 1;
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: transparent;
+    transition: color var(--duration-fast) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out);
+}
+
+.view-toggle:not(.has-pill) button.active {
     background: var(--color-text);
+    color: var(--color-bg);
+}
+
+.view-toggle.has-pill button.active {
     color: var(--color-bg);
 }
 
@@ -833,6 +876,30 @@
     position: relative;
     display: flex;
     border-bottom: 1px solid var(--color-border);
+    transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.tool-card-wrap::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    background: var(--signal);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 280ms var(--ease-expo);
+    pointer-events: none;
+}
+
+.tool-card-wrap:hover::before,
+.tool-card-wrap:focus-within::before {
+    transform: scaleY(1);
+}
+
+.tool-card-wrap:hover {
+    border-bottom-color: var(--color-border-hover);
 }
 
 .tool-card-wrap .tool-card {
@@ -846,9 +913,15 @@
     background: transparent;
     border: none;
     border-radius: 0;
-    transition: color var(--duration-fast) var(--ease-out);
+    transition: color var(--duration-fast) var(--ease-out),
+        transform 280ms var(--ease-expo);
     position: relative;
     min-width: 0;
+}
+
+.tool-card-wrap:hover .tool-card,
+.tool-card-wrap:focus-within .tool-card {
+    transform: translateX(8px);
 }
 
 .tools-grid.list-view .tool-card {

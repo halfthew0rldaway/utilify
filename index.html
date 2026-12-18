@@ -37,11 +37,11 @@
                 <a href="#privacy" class="nav-link">Privacy</a>
             </nav>
             <div class="header-actions">
-                <button type="button" class="nav-link" onclick="CommandPalette.open()" aria-label="Search tools">
+                <button type="button" class="nav-link magnetic" onclick="CommandPalette.open()" aria-label="Search tools">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <span>Search</span>
                 </button>
-                <button type="button" class="theme-toggle" aria-label="Toggle theme">
+                <button type="button" class="theme-toggle magnetic" aria-label="Toggle theme">
                     <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
                     <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
                 </button>
@@ -63,7 +63,7 @@
     <section class="hero" aria-label="Welcome">
         <div class="container">
             <div class="hero-welcome">
-                <h1>Practical tools for people who <em>build, write,</em> design, and create.</h1>
+                <h1>Practical tools for people who <em data-layered-text data-layered-accent="signal">build, write,</em> design, and create.</h1>
             </div>
         </div>
     </section>
@@ -86,7 +86,7 @@
         <section id="featured" class="section-sm">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="reveal-mask">Featured</h2>
+                    <h2 class="reveal-mask" data-layered-text data-layered-accent="italic">Featured</h2>
                     <a href="#all-tools" class="section-link">Browse full index ↓</a>
                 </div>
                 <div class="featured-spread rule-draw reveal-stagger" id="featured-grid">
@@ -96,7 +96,7 @@
                             <h3>Workflow Builder</h3>
                             <p>Chain local transforms into repeatable multi-step pipelines, reorder steps, and export versioned JSON definitions right in your browser.</p>
                         </div>
-                        <span class="lead-cta">Open workflow builder →</span>
+                        <span class="lead-cta magnetic">Open workflow builder →</span>
                     </a>
                     <div class="featured-secondary-grid">
                         <a href="pages/json-formatter.html" class="featured-tile surface-sheen" data-name="json formatter" data-category="developer" data-keywords="json format minify validate pretty lint">
@@ -637,7 +637,7 @@
         <section id="workflows" class="section">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="reveal-mask">Common workflows</h2>
+                    <h2 class="reveal-mask" data-layered-text data-layered-accent="italic">Common workflows</h2>
                     <a href="pages/workflows.html" class="section-link">Open workflow builder →</a>
                 </div>
                 <div class="workflow-stories rule-draw reveal-stagger">
@@ -692,7 +692,7 @@
             <div class="container">
                 <div class="privacy-editorial">
                     <div class="about-content">
-                        <h2 class="reveal-mask">Your data stays on your device.</h2>
+                        <h2 class="reveal-mask" data-layered-text data-layered-accent="italic">Your data stays on your device.</h2>
                         <p class="reveal">Utilify runs entirely as a static browser application. Pasted text, tokens, passwords, and images are processed in memory and never sent to a backend.</p>
                     </div>
                     <div class="privacy-list rule-draw reveal-stagger">
@@ -761,6 +761,7 @@
     <script src="assets/js/toast.js"></script>
     <script src="assets/js/registry.js"></script>
     <script src="assets/js/search.js"></script>
+    <script src="assets/js/layered-text.js"></script>
     <script src="assets/js/transitions.js"></script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/handoff.js"></script>

@@ -45,6 +45,7 @@ test('all JavaScript files (including registry and service worker) have valid sy
         'assets/js/toast.js',
         'assets/js/registry.js',
         'assets/js/search.js',
+        'assets/js/layered-text.js',
         'assets/js/transitions.js',
         'assets/js/app.js',
         'assets/js/handoff.js',
@@ -489,4 +490,13 @@ test('Platform upgrades: URL-hash share state round-trips UTF-8 JSON cleanly', (
     const decoded = App.decodeHashState(`#state=${encoded}`);
     assert.deepEqual({ ...decoded }, payload);
     assert.equal(App.decodeHashState('#state=!!!invalid!!!'), null);
+});
+
+test('Editorial LayeredText tokenizer preserves exact text and whitespace boundaries', () => {
+    const ctx = loadToolContext('assets/js/layered-text.js');
+    const LayeredText = vm.runInContext('LayeredText', ctx);
+    const tokens = LayeredText.tokenizeLayeredWords('build, write,');
+    assert.equal(tokens.map(t => t.text).join(''), 'build, write,');
+    assert.equal(tokens.filter(t => !t.isSpace).length, 2);
+    assert.equal(tokens.filter(t => t.isSpace).length, 1);
 });
