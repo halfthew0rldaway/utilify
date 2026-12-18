@@ -22,5 +22,15 @@ document.addEventListener('DOMContentLoaded', () => {
     color2Text.addEventListener('input', () => { if (/^#[0-9a-fA-F]{6}$/.test(color2Text.value)) { color2.value = color2Text.value; update(); } });
     angle.addEventListener('input', update);
     copyBtn.addEventListener('click', () => App.copyText(cssOutput.textContent, 'CSS copied'));
+    if (typeof App !== 'undefined' && typeof App.mountShareButton === 'function') {
+        App.mountShareButton(
+            () => ({ color1: color1.value, color2: color2.value, angle: angle.value }),
+            (s) => {
+                if (/^#[0-9a-fA-F]{6}$/.test(s.color1 || '')) { color1.value = s.color1; color1Text.value = s.color1; }
+                if (/^#[0-9a-fA-F]{6}$/.test(s.color2 || '')) { color2.value = s.color2; color2Text.value = s.color2; }
+                if (s.angle != null) angle.value = String(s.angle);
+            }
+        );
+    }
     update();
 });

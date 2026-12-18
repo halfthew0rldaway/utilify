@@ -16,9 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function rgbToHsl(r, g, b) {
         r /= 255; g /= 255; b /= 255;
         const max = Math.max(r, g, b), min = Math.min(r, g, b);
-        let h, s, l = (max + min) / 2;
-        if (max === min) { h = s = 0; }
-        else {
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
             const d = max - min;
             s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
             switch (max) {
@@ -30,16 +29,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
     }
 
-    function update(hex) {
-        if (!/^#?[0-9a-fA-F]{3,6}$/.test(hex)) return;
-        if (!hex.startsWith('#')) hex = '#' + hex;
-        colorPreview.style.background = hex;
-        colorPicker.value = hex.length === 4 ? '#' + hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3] : hex;
-        const rgb = hexToRgb(hex);
+    function update(raw) {
+        const trimmed = raw.trim();
+        if (!/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed)) return;
+        let hex = trimmed.startsWith('#') ? trimmed : '#' + trimmed;
+        const fullHex = hex.length === 4 ? '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3] : hex;
+        colorPreview.style.background = fullHex;
+        colorPicker.value = fullHex.toLowerCase();
+        const rgb = hexToRgb(fullHex);
         const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-        hexVal.textContent = hex.toUpperCase();
-        rgbVal.textContent = 'rgb(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')';
-        hslVal.textContent = 'hsl(' + hsl.h + ', ' + hsl.s + '%, ' + hsl.l + '%)';
+        hexVal.textContent = fullHex.toUpperCase();
+        rgbVal.textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+        hslVal.textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
     }
 
     colorPicker.addEventListener('input', () => { hexInput.value = colorPicker.value; update(colorPicker.value); });

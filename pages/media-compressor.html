@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video &amp; Audio Compressor — Utilify</title>
+    <meta name="description" content="Compress video locally, extract full-resolution frames, and downsample or normalize audio with waveform preview directly in your browser.">
+    <meta name="theme-color" content="#F6F4EF">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/global.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animations.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23141413'/><text x='50' y='70' text-anchor='middle' font-family='Georgia,serif' font-size='58' fill='%23F6F4EF'>U</text></svg>">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="site-logo">Utilify</a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="../index.html#all-tools" class="nav-link">Tools</a>
+                <a href="workflows.html" class="nav-link">Workflows</a>
+                <a href="../index.html#privacy" class="nav-link">Privacy</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="nav-link" onclick="CommandPalette.open()" aria-label="Search tools">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Search</span>
+                </button>
+                <button type="button" class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+                <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div id="mobile-drawer" class="mobile-drawer">
+        <nav aria-label="Mobile navigation">
+            <a href="../index.html#all-tools">Tools</a>
+            <a href="workflows.html">Workflows</a>
+            <a href="../index.html#privacy">Privacy</a>
+        </nav>
+    </div>
+
+    <main id="main-content" class="container">
+        <div class="tool-header reveal">
+            <a href="../index.html" class="back-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to tools</a>
+            <h1>Video &amp; Audio Compressor</h1>
+            <p>Re-encode videos at lower resolutions or bitrates, extract crisp still frames, and downsample or normalize audio files completely offline.</p>
+        </div>
+
+        <div class="tool-container reveal">
+            <div class="workbench-toolbar">
+                <div class="segmented-control" role="tablist" aria-label="Media type">
+                    <button type="button" role="tab" id="tab-video" class="segmented-btn active" aria-selected="true">Video &amp; Frames</button>
+                    <button type="button" role="tab" id="tab-audio" class="segmented-btn" aria-selected="false">Audio</button>
+                </div>
+                <span id="media-codec-info" class="text-xs text-secondary mono"></span>
+            </div>
+
+            <!-- VIDEO MODE -->
+            <div id="panel-video" class="workbench-split-sidebar">
+                <div class="panel">
+                    <div class="panel-header"><h3>Video Settings</h3></div>
+                    <div class="panel-body flex flex-col gap-md">
+                        <div>
+                            <label class="label" for="vid-resolution">Max height</label>
+                            <select id="vid-resolution" class="select-field">
+                                <option value="0">Keep original</option>
+                                <option value="1080">1080p</option>
+                                <option value="720" selected>720p (recommended)</option>
+                                <option value="480">480p (compact)</option>
+                                <option value="360">360p (minimal)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="label" for="vid-bitrate">Target video bitrate</label>
+                            <select id="vid-bitrate" class="select-field">
+                                <option value="500000">500 kbps (ultra compact)</option>
+                                <option value="1200000" selected>1.2 Mbps (balanced web)</option>
+                                <option value="2500000">2.5 Mbps (high clarity)</option>
+                                <option value="4500000">4.5 Mbps (near-original)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="label" for="vid-fps">Frame rate cap</label>
+                            <select id="vid-fps" class="select-field">
+                                <option value="24">24 fps</option>
+                                <option value="30" selected>30 fps</option>
+                            </select>
+                        </div>
+                        <label class="toggle-wrap">
+                            <button type="button" role="switch" id="vid-mute-toggle" class="toggle" aria-checked="false" aria-label="Strip audio track"></button>
+                            <span class="text-sm">Strip audio track (smaller file)</span>
+                        </label>
+                        <div class="flex gap-sm flex-wrap">
+                            <button type="button" class="btn btn-primary" id="vid-compress-btn" disabled>Compress video</button>
+                            <button type="button" class="btn btn-secondary" id="vid-frame-btn" disabled>Extract frame (WebP)</button>
+                        </div>
+                        <p id="vid-status" class="text-xs text-secondary" aria-live="polite">Select a video file to begin. Browser encoding runs in real time locally.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-md">
+                    <div id="vid-dropzone" class="drop-zone" role="button" tabindex="0" aria-label="Select or drop a video file">
+                        <input type="file" id="vid-file-input" accept="video/*" style="display:none">
+                        <p style="font-weight:600;margin-bottom:4px">Drop a video file here or click to browse</p>
+                        <p class="text-sm text-secondary">MP4, WebM, or MOV playable in your browser. Zero server uploads.</p>
+                    </div>
+
+                    <div id="vid-stage" class="panel" style="display:none">
+                        <div class="panel-header">
+                            <h3 id="vid-filename">Preview</h3>
+                            <span id="vid-meta" class="text-xs text-secondary mono"></span>
+                        </div>
+                        <div class="panel-body flex flex-col gap-md">
+                            <video id="vid-preview" controls playsinline style="width:100%;max-height:380px;background:#000;border-radius:4px"></video>
+                            <div id="vid-output-bar" class="flex items-center justify-between flex-wrap gap-sm" style="display:none;padding-top:12px;border-top:1px solid var(--color-border)">
+                                <span id="vid-output-stats" class="mono text-sm"></span>
+                                <a id="vid-download-link" class="btn btn-primary btn-sm" download>Download compressed video</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUDIO MODE -->
+            <div id="panel-audio" class="workbench-split-sidebar" style="display:none">
+                <div class="panel">
+                    <div class="panel-header"><h3>Audio Settings</h3></div>
+                    <div class="panel-body flex flex-col gap-md">
+                        <div>
+                            <label class="label" for="aud-rate">Sample rate</label>
+                            <select id="aud-rate" class="select-field">
+                                <option value="44100">44.1 kHz (CD quality)</option>
+                                <option value="22050" selected>22.05 kHz (voice &amp; web)</option>
+                                <option value="16000">16 kHz (compact voice)</option>
+                                <option value="8000">8 kHz (telephony)</option>
+                            </select>
+                        </div>
+                        <label class="toggle-wrap">
+                            <button type="button" role="switch" id="aud-mono-toggle" class="toggle on" aria-checked="true" aria-label="Downmix to mono"></button>
+                            <span class="text-sm">Downmix to Mono (cuts WAV size in half)</span>
+                        </label>
+                        <label class="toggle-wrap">
+                            <button type="button" role="switch" id="aud-norm-toggle" class="toggle" aria-checked="false" aria-label="Normalize peak volume"></button>
+                            <span class="text-sm">Normalize peak loudness (-1 dB)</span>
+                        </label>
+                        <div class="flex gap-sm flex-wrap">
+                            <button type="button" class="btn btn-primary" id="aud-export-wav" disabled>Export compressed WAV</button>
+                        </div>
+                        <p id="aud-status" class="text-xs text-secondary" aria-live="polite">Select an audio file to decode locally.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-md">
+                    <div id="aud-dropzone" class="drop-zone" role="button" tabindex="0" aria-label="Select or drop an audio file">
+                        <input type="file" id="aud-file-input" accept="audio/*" style="display:none">
+                        <p style="font-weight:600;margin-bottom:4px">Drop an audio file here or click to browse</p>
+                        <p class="text-sm text-secondary">MP3, WAV, OGG, M4A, or WebM decoded in memory via Web Audio API.</p>
+                    </div>
+
+                    <div id="aud-stage" class="panel" style="display:none">
+                        <div class="panel-header">
+                            <h3 id="aud-filename">Audio</h3>
+                            <span id="aud-meta" class="text-xs text-secondary mono"></span>
+                        </div>
+                        <div class="panel-body flex flex-col gap-md">
+                            <canvas id="aud-waveform" width="900" height="140" style="width:100%;height:120px;border:1px solid var(--color-border);border-radius:4px;background:var(--color-bg)"></canvas>
+                            <audio id="aud-player" controls style="width:100%"></audio>
+                            <div id="aud-output-bar" class="flex items-center justify-between flex-wrap gap-sm" style="display:none;padding-top:12px;border-top:1px solid var(--color-border)">
+                                <span id="aud-output-stats" class="mono text-sm"></span>
+                                <a id="aud-download-link" class="btn btn-primary btn-sm" download>Download WAV</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="container"><div class="footer-inner"><p>&copy; 2026 Utilify</p></div></div></footer>
+    <div id="command-overlay" class="command-overlay" role="dialog" aria-modal="true" aria-label="Command palette"><div class="command-palette"><div class="command-input-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" class="command-input" placeholder="Search tools…" aria-label="Search tools" autocomplete="off"></div><div class="command-results"></div><div class="command-footer"><span><kbd>↑↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div></div>
+
+    <script src="../assets/js/theme.js"></script>
+    <script src="../assets/js/toast.js"></script>
+    <script src="../assets/js/registry.js"></script>
+    <script src="../assets/js/search.js"></script>
+    <script src="../assets/js/transitions.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/handoff.js"></script>
+    <script src="../assets/js/tools/media-compressor.js"></script>
+</body>
+</html>

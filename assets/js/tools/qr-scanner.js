@@ -5,22 +5,63 @@ document.addEventListener('DOMContentLoaded', () => {
     const previewImg = document.getElementById('preview-img');
     const result = document.getElementById('result');
     const copyBtn = document.getElementById('copy-btn');
+    let scannedValue = '';
 
-    uploadBtn.addEventListener('click', () => fileInput.click());
-    dropZone.addEventListener('click', (e) => { if (e.target === dropZone || e.target.tagName === 'P') fileInput.click(); });
+    uploadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+    });
 
-    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = 'var(--color-text)'; });
-    dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = 'var(--color-border)'; });
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+        }
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+    });
     dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
-        dropZone.style.borderColor = 'var(--color-border)';
+        dropZone.classList.remove('drag-over');
         if (e.dataTransfer.files.length) processFile(e.dataTransfer.files[0]);
     });
 
-    fileInput.addEventListener('change', () => { if (fileInput.files.length) processFile(fileInput.files[0]); });
+    document.addEventListener('paste', (e) => {
+        const item = Array.from(e.clipboardData?.items || []).find(i => i.type.startsWith('image/'));
+        if (item) {
+            const file = item.getAsFile();
+            if (file) processFile(file);
+        }
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) processFile(fileInput.files[0]);
+    });
+
+    function setResult(text, found) {
+        scannedValue = found ? text : '';
+        result.textContent = text;
+        copyBtn.style.display = found ? '' : 'none';
+    }
+
+    const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
     function processFile(file) {
-        if (!file.type.startsWith('image/')) { result.textContent = 'Please upload an image file.'; return; }
+        if (!file.type.startsWith('image/')) {
+            setResult('Please upload an image file.', false);
+            return;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+            setResult('Image exceeds the 15 MB local size limit.', false);
+            return;
+        }
         const reader = new FileReader();
         reader.onload = (e) => {
             previewImg.src = e.target.result;
@@ -32,37 +73,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function scanQR(dataUrl) {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
             const canvas = document.createElement('canvas');
             canvas.width = img.width;
             canvas.height = img.height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0);
 
-            // Try using BarcodeDetector API if available
             if ('BarcodeDetector' in window) {
-                const detector = new BarcodeDetector({ formats: ['qr_code'] });
-                detector.detect(canvas).then(barcodes => {
+                try {
+                    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+                    const barcodes = await detector.detect(canvas);
                     if (barcodes.length > 0) {
-                        result.textContent = barcodes[0].rawValue;
-                        copyBtn.style.display = '';
+                        setResult(barcodes[0].rawValue, true);
                     } else {
-                        result.textContent = 'No QR code detected in the image.';
-                        copyBtn.style.display = 'none';
+                        setResult('No QR code detected in the image.', false);
                     }
-                }).catch(() => {
-                    result.textContent = 'BarcodeDetector not supported or failed. Try a different image.';
-                });
+                } catch {
+                    setResult('QR detection failed in this browser. Try a clearer image or Chromium-based browser.', false);
+                }
             } else {
-                result.textContent = 'QR scanning requires a browser with BarcodeDetector support (Chrome/Edge). Try a different browser.';
+                setResult('Your browser does not support the native BarcodeDetector API (supported in Chrome, Edge, and Android browsers).', false);
             }
         };
         img.src = dataUrl;
     }
 
     copyBtn.addEventListener('click', () => {
-        if (result.textContent && !result.textContent.includes('No QR') && !result.textContent.includes('requires')) {
-            App.copyText(result.textContent, 'Copied');
-        }
+        if (scannedValue) App.copyText(scannedValue, 'Copied');
     });
 });

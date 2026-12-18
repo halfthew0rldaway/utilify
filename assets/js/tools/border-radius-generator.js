@@ -37,9 +37,20 @@ document.addEventListener('DOMContentLoaded', () => {
     [tl, tr, br, bl].forEach(el => el.addEventListener('input', onSlider));
     linkBtn.addEventListener('click', () => {
         linked = !linked;
-        linkBtn.textContent = linked ? '🔗 Unlink' : '🔗 Link All Corners';
+        linkBtn.textContent = linked ? 'Unlink Corners' : 'Link All Corners';
         if (linked) { const val = tl.value; tl.value = tr.value = br.value = bl.value = val; update(); }
     });
     copyBtn.addEventListener('click', () => App.copyText(cssOutput.textContent, 'CSS copied'));
+    if (typeof App !== 'undefined' && typeof App.mountShareButton === 'function') {
+        App.mountShareButton(
+            () => ({ tl: tl.value, tr: tr.value, br: br.value, bl: bl.value }),
+            (s) => {
+                if (s.tl != null) tl.value = String(s.tl);
+                if (s.tr != null) tr.value = String(s.tr);
+                if (s.br != null) br.value = String(s.br);
+                if (s.bl != null) bl.value = String(s.bl);
+            }
+        );
+    }
     update();
 });

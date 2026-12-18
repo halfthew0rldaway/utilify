@@ -1,0 +1,16 @@
+{
+  "name": "Utilify — Local-First Everyday Digital Tools",
+  "short_name": "Utilify",
+  "description": "Fast, private, browser-powered utility suite for developers, designers, and writers.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8F7F4",
+  "theme_color": "#F8F7F4",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111111'/><circle cx='76' cy='24' r='10' fill='%23D93829'/><text x='50' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='56' fill='%23F8F7F4'>U</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

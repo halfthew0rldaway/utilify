@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Watermark Studio — Utilify</title>
+    <meta name="description" content="Batch-stamp single-corner or diagonal tiled text watermarks onto photos and artwork with EXIF stripping and ZIP export locally.">
+    <meta name="theme-color" content="#F6F4EF">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/global.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animations.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23141413'/><text x='50' y='70' text-anchor='middle' font-family='Georgia,serif' font-size='58' fill='%23F6F4EF'>U</text></svg>">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="site-logo">Utilify</a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="../index.html#all-tools" class="nav-link">Tools</a>
+                <a href="workflows.html" class="nav-link">Workflows</a>
+                <a href="../index.html#privacy" class="nav-link">Privacy</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="nav-link" onclick="CommandPalette.open()" aria-label="Search tools">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Search</span>
+                </button>
+                <button type="button" class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+                <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div id="mobile-drawer" class="mobile-drawer">
+        <nav aria-label="Mobile navigation">
+            <a href="../index.html#all-tools">Tools</a>
+            <a href="workflows.html">Workflows</a>
+            <a href="../index.html#privacy">Privacy</a>
+        </nav>
+    </div>
+
+    <main id="main-content" class="container">
+        <div class="tool-header reveal">
+            <a href="../index.html" class="back-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to tools</a>
+            <h1>Creator Watermark Studio</h1>
+            <p>Batch-stamp clean single-corner or diagonal tiled watermarks onto photos and artwork before sharing on social media—with EXIF stripping and ZIP export.</p>
+        </div>
+
+        <div class="tool-container reveal">
+            <div class="workbench-split-sidebar">
+                <div class="panel">
+                    <div class="panel-header"><h3>Watermark Settings</h3></div>
+                    <div class="panel-body flex flex-col gap-md">
+                        <div>
+                            <label class="label" for="wm-text">Watermark text</label>
+                            <input type="text" id="wm-text" class="input-field" value="© Your Name" autocomplete="off">
+                        </div>
+                        <div>
+                            <label class="label" for="wm-layout">Placement</label>
+                            <select id="wm-layout" class="select-field">
+                                <option value="tiled">Diagonal tiled grid</option>
+                                <option value="bottom-right">Bottom-right signature</option>
+                                <option value="center">Centered stamp</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="label" for="wm-ink">Ink tone</label>
+                            <select id="wm-ink" class="select-field">
+                                <option value="light">Warm white (for photos)</option>
+                                <option value="dark">Deep charcoal (for bright art)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-xs">
+                                <label class="label" for="wm-opacity" style="margin:0">Opacity</label>
+                                <span id="wm-opacity-val" class="mono text-xs">28%</span>
+                            </div>
+                            <input type="range" id="wm-opacity" min="8" max="90" value="28" class="w-full" aria-label="Watermark opacity">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-xs">
+                                <label class="label" for="wm-size" style="margin:0">Scale</label>
+                                <span id="wm-size-val" class="mono text-xs">100%</span>
+                            </div>
+                            <input type="range" id="wm-size" min="50" max="200" value="100" class="w-full" aria-label="Watermark text scale">
+                        </div>
+                        <div class="flex gap-sm flex-wrap">
+                            <button type="button" class="btn btn-primary" id="wm-download-btn" disabled>Download image</button>
+                            <button type="button" class="btn btn-secondary" id="wm-zip-btn" disabled>Export all (.zip)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-md">
+                    <div id="wm-dropzone" class="drop-zone" role="button" tabindex="0" aria-label="Upload or drop images to watermark">
+                        <input type="file" id="wm-file-input" accept="image/*" multiple style="display:none">
+                        <p style="font-weight:600;margin-bottom:4px">Drop one or multiple images here, click to browse, or paste (Ctrl+V)</p>
+                        <p class="text-sm text-secondary">Live preview of the first image; batch export stamps every queued file into a single .zip.</p>
+                    </div>
+                    <div id="wm-stage" class="panel" style="display:none">
+                        <div class="panel-header">
+                            <h3 id="wm-preview-label">Preview</h3>
+                            <span id="wm-queue-count" class="mono text-xs text-secondary">0 images</span>
+                        </div>
+                        <div class="preview-stage">
+                            <canvas id="wm-canvas" style="max-width:100%;max-height:480px;border:1px solid var(--color-border);border-radius:4px"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="container"><div class="footer-inner"><p>&copy; 2026 Utilify</p></div></div></footer>
+    <div id="command-overlay" class="command-overlay" role="dialog" aria-modal="true" aria-label="Command palette"><div class="command-palette"><div class="command-input-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" class="command-input" placeholder="Search tools…" aria-label="Search tools" autocomplete="off"></div><div class="command-results"></div><div class="command-footer"><span><kbd>↑↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div></div>
+
+    <script src="../assets/js/theme.js"></script>
+    <script src="../assets/js/toast.js"></script>
+    <script src="../assets/js/registry.js"></script>
+    <script src="../assets/js/search.js"></script>
+    <script src="../assets/js/transitions.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/handoff.js"></script>
+    <script src="../assets/js/tools/watermark-studio.js"></script>
+</body>
+</html>

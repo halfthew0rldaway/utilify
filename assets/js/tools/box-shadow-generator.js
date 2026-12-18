@@ -29,5 +29,18 @@ document.addEventListener('DOMContentLoaded', () => {
     [xOff, yOff, blur, spread, opacity].forEach(el => el.addEventListener('input', update));
     shadowColor.addEventListener('input', update);
     copyBtn.addEventListener('click', () => App.copyText(cssOutput.textContent, 'CSS copied'));
+    if (typeof App !== 'undefined' && typeof App.mountShareButton === 'function') {
+        App.mountShareButton(
+            () => ({ x: xOff.value, y: yOff.value, blur: blur.value, spread: spread.value, color: shadowColor.value, opacity: opacity.value }),
+            (s) => {
+                if (s.x != null) xOff.value = String(s.x);
+                if (s.y != null) yOff.value = String(s.y);
+                if (s.blur != null) blur.value = String(s.blur);
+                if (s.spread != null) spread.value = String(s.spread);
+                if (/^#[0-9a-fA-F]{6}$/.test(s.color || '')) shadowColor.value = s.color;
+                if (s.opacity != null) opacity.value = String(s.opacity);
+            }
+        );
+    }
     update();
 });

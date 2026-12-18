@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Compressor — Utilify</title>
+    <meta name="description" content="Batch compress, resize, and convert images to WebP, JPEG, or PNG with target file size control locally in your browser.">
+    <meta name="theme-color" content="#F6F4EF">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/global.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animations.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23141413'/><text x='50' y='70' text-anchor='middle' font-family='Georgia,serif' font-size='58' fill='%23F6F4EF'>U</text></svg>">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="site-logo">Utilify</a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="../index.html#all-tools" class="nav-link">Tools</a>
+                <a href="workflows.html" class="nav-link">Workflows</a>
+                <a href="../index.html#privacy" class="nav-link">Privacy</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="nav-link" onclick="CommandPalette.open()" aria-label="Search tools">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Search</span>
+                </button>
+                <button type="button" class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+                <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div id="mobile-drawer" class="mobile-drawer">
+        <nav aria-label="Mobile navigation">
+            <a href="../index.html#all-tools">Tools</a>
+            <a href="workflows.html">Workflows</a>
+            <a href="../index.html#privacy">Privacy</a>
+        </nav>
+    </div>
+
+    <main id="main-content" class="container">
+        <div class="tool-header reveal">
+            <a href="../index.html" class="back-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to tools</a>
+            <h1>Image Compressor</h1>
+            <p>Batch compress, resize, and convert images to WebP, JPEG, or PNG with optional target-KB fitting—100% locally in your browser.</p>
+        </div>
+
+        <div class="tool-container reveal">
+            <div class="workbench-split-sidebar">
+                <div class="panel">
+                    <div class="panel-header"><h3>Compression Settings</h3></div>
+                    <div class="panel-body flex flex-col gap-md">
+                        <div>
+                            <label class="label" for="img-format">Output format</label>
+                            <select id="img-format" class="select-field">
+                                <option value="image/webp">WebP (best web compression)</option>
+                                <option value="image/jpeg">JPEG (universal compatibility)</option>
+                                <option value="image/png">PNG (lossless transparency)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-xs">
+                                <label class="label" for="img-quality" style="margin:0">Quality</label>
+                                <span id="img-quality-val" class="mono text-sm">82%</span>
+                            </div>
+                            <input type="range" id="img-quality" min="10" max="100" value="82" class="w-full" aria-label="Compression quality">
+                        </div>
+                        <div>
+                            <label class="label" for="img-max-dim">Max dimension (px)</label>
+                            <select id="img-max-dim" class="select-field">
+                                <option value="0">Keep original dimensions</option>
+                                <option value="2560">2560 px (QHD)</option>
+                                <option value="1920">1920 px (Full HD)</option>
+                                <option value="1280">1280 px (Web)</option>
+                                <option value="1080">1080 px (Social)</option>
+                                <option value="800">800 px (Compact)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="label" for="img-target-kb">Target max size in KB (optional)</label>
+                            <input type="number" id="img-target-kb" class="input-field" min="10" max="20000" step="10" placeholder="Leave blank for manual quality">
+                            <p class="text-xs text-tertiary mt-xs">Automatically tunes quality for WebP/JPEG to stay under your target size.</p>
+                        </div>
+                        <div class="flex gap-sm flex-wrap pt-sm">
+                            <button type="button" class="btn btn-primary" id="img-recompress-btn">Recompress all</button>
+                            <button type="button" class="btn btn-secondary" id="img-zip-btn" disabled>Download all (.zip)</button>
+                            <button type="button" class="btn btn-ghost" id="img-clear-btn">Clear queue</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-md">
+                    <div id="img-dropzone" class="drop-zone" role="button" tabindex="0" aria-label="Upload or drop images to compress">
+                        <input type="file" id="img-file-input" accept="image/*" multiple style="display:none">
+                        <p style="font-weight:600;margin-bottom:4px">Drop images here, click to select, or paste (Ctrl+V)</p>
+                        <p class="text-sm text-secondary">Supports batch PNG, JPEG, WebP, GIF, and AVIF files up to 25 MB each. Metadata is automatically stripped on re-encode.</p>
+                    </div>
+
+                    <div id="img-summary" class="clock-strip" style="display:none" aria-live="polite">
+                        <div class="clock-cell">
+                            <span class="clock-cell-label">Images</span>
+                            <span class="clock-cell-value" id="sum-count">0</span>
+                        </div>
+                        <div class="clock-cell">
+                            <span class="clock-cell-label">Original total</span>
+                            <span class="clock-cell-value" id="sum-orig">0 KB</span>
+                        </div>
+                        <div class="clock-cell">
+                            <span class="clock-cell-label">Compressed total</span>
+                            <span class="clock-cell-value" id="sum-out">0 KB</span>
+                        </div>
+                        <div class="clock-cell">
+                            <span class="clock-cell-label">Total saved</span>
+                            <span class="clock-cell-value" id="sum-saved" style="color:var(--success)">0%</span>
+                        </div>
+                    </div>
+
+                    <div id="img-curtain-panel" class="panel" style="display:none">
+                        <div class="panel-header">
+                            <h3 id="img-curtain-title">Before / After Comparison</h3>
+                            <span class="text-xs text-secondary">Drag handle or use ←/→ keys</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="img-curtain-mount"></div>
+                        </div>
+                    </div>
+
+                    <div id="img-results" class="flex flex-col gap-md"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="container"><div class="footer-inner"><p>&copy; 2026 Utilify</p></div></div></footer>
+    <div id="command-overlay" class="command-overlay" role="dialog" aria-modal="true" aria-label="Command palette"><div class="command-palette"><div class="command-input-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" class="command-input" placeholder="Search tools…" aria-label="Search tools" autocomplete="off"></div><div class="command-results"></div><div class="command-footer"><span><kbd>↑↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div></div>
+
+    <script src="../assets/js/theme.js"></script>
+    <script src="../assets/js/toast.js"></script>
+    <script src="../assets/js/registry.js"></script>
+    <script src="../assets/js/search.js"></script>
+    <script src="../assets/js/transitions.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/handoff.js"></script>
+    <script src="../assets/js/tools/image-compressor.js"></script>
+</body>
+</html>

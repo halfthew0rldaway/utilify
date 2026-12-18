@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshot Redactor — Utilify</title>
+    <meta name="description" content="Draw blur, pixelate, or solid redaction bars over faces, emails, API keys, and sensitive regions on images locally in your browser.">
+    <meta name="theme-color" content="#F6F4EF">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/global.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animations.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23141413'/><text x='50' y='70' text-anchor='middle' font-family='Georgia,serif' font-size='58' fill='%23F6F4EF'>U</text></svg>">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="site-logo">Utilify</a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="../index.html#all-tools" class="nav-link">Tools</a>
+                <a href="workflows.html" class="nav-link">Workflows</a>
+                <a href="../index.html#privacy" class="nav-link">Privacy</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="nav-link" onclick="CommandPalette.open()" aria-label="Search tools">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Search</span>
+                </button>
+                <button type="button" class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+                <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div id="mobile-drawer" class="mobile-drawer">
+        <nav aria-label="Mobile navigation">
+            <a href="../index.html#all-tools">Tools</a>
+            <a href="workflows.html">Workflows</a>
+            <a href="../index.html#privacy">Privacy</a>
+        </nav>
+    </div>
+
+    <main id="main-content" class="container">
+        <div class="tool-header reveal">
+            <a href="../index.html" class="back-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to tools</a>
+            <h1>Screenshot Redactor</h1>
+            <p>Drag irreversible pixelation, blur, or solid blackout bars over faces, tokens, emails, or personal details before sharing—EXIF metadata is automatically stripped.</p>
+        </div>
+
+        <div class="tool-container reveal">
+            <div class="workbench-toolbar">
+                <div class="segmented-control" role="tablist" aria-label="Redaction style">
+                    <button type="button" role="tab" id="red-mode-pixel" class="segmented-btn active" aria-selected="true">Pixelate</button>
+                    <button type="button" role="tab" id="red-mode-solid" class="segmented-btn" aria-selected="false">Solid Ink</button>
+                    <button type="button" role="tab" id="red-mode-blur" class="segmented-btn" aria-selected="false">Blur</button>
+                </div>
+                <div class="workbench-toolbar-group">
+                    <button type="button" class="btn btn-secondary btn-sm" id="red-undo-btn" disabled>Undo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="red-reset-btn" disabled>Reset boxes</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="red-download-btn" disabled>Download PNG</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="red-send-compress" disabled>Send to Compressor →</button>
+                </div>
+            </div>
+
+            <div id="red-dropzone" class="drop-zone mb-lg" role="button" tabindex="0" aria-label="Upload or drop an image to redact">
+                <input type="file" id="red-file-input" accept="image/*" style="display:none">
+                <p style="font-weight:600;margin-bottom:4px">Drop a screenshot or photo here, click to browse, or paste (Ctrl+V)</p>
+                <p class="text-sm text-secondary">Draw rectangles directly on the image to permanently redact regions before export.</p>
+            </div>
+
+            <div id="red-stage" class="panel" style="display:none">
+                <div class="panel-header">
+                    <h3 id="red-filename">Canvas</h3>
+                    <span id="red-count" class="text-xs text-secondary mono">0 redactions · Drag on image to mask</span>
+                </div>
+                <div class="panel-body flex justify-center" style="background:var(--paper-sunken)">
+                    <canvas id="red-canvas" style="max-width:100%;max-height:620px;cursor:crosshair;touch-action:none;border:1px solid var(--color-border);border-radius:4px;background:#fff"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="container"><div class="footer-inner"><p>&copy; 2026 Utilify</p></div></div></footer>
+    <div id="command-overlay" class="command-overlay" role="dialog" aria-modal="true" aria-label="Command palette"><div class="command-palette"><div class="command-input-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" class="command-input" placeholder="Search tools…" aria-label="Search tools" autocomplete="off"></div><div class="command-results"></div><div class="command-footer"><span><kbd>↑↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div></div>
+
+    <script src="../assets/js/theme.js"></script>
+    <script src="../assets/js/toast.js"></script>
+    <script src="../assets/js/registry.js"></script>
+    <script src="../assets/js/search.js"></script>
+    <script src="../assets/js/transitions.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/handoff.js"></script>
+    <script src="../assets/js/tools/image-redactor.js"></script>
+</body>
+</html>

@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function generateSentence() {
         const len = 8 + Math.floor(Math.random() * 12);
-        let s = Array.from({ length: len }, randomWord).join(' ');
+        const s = Array.from({ length: len }, randomWord).join(' ');
         return s.charAt(0).toUpperCase() + s.slice(1) + '.';
     }
 
@@ -21,7 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function generate() {
-        const n = parseInt(count.value) || 1;
+        const n = Math.max(1, Math.min(100, parseInt(count.value, 10) || 1));
+        count.value = String(n);
         let result = '';
         switch (type.value) {
             case 'paragraphs':

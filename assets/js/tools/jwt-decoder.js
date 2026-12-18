@@ -1,3 +1,15 @@
+function decodeBase64Url(segment) {
+    let base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = base64.length % 4;
+    if (pad === 2) base64 += '==';
+    else if (pad === 3) base64 += '=';
+    else if (pad === 1) throw new Error('Invalid Base64url length');
+
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('input');
     const headerOutput = document.getElementById('header-output');
@@ -5,31 +17,88 @@ document.addEventListener('DOMContentLoaded', () => {
     const details = document.getElementById('details');
     const clearBtn = document.getElementById('clear-btn');
 
+    function appendDetailRow(label, value, badge) {
+        const row = document.createElement('div');
+        row.style.marginBottom = '8px';
+        const strong = document.createElement('strong');
+        strong.textContent = label + ': ';
+        row.appendChild(strong);
+        row.appendChild(document.createTextNode(String(value)));
+        if (badge) {
+            const span = document.createElement('span');
+            span.style.color = badge.color;
+            span.textContent = ' ' + badge.text;
+            row.appendChild(span);
+        }
+        details.appendChild(row);
+    }
+
+    function showError(message) {
+        details.textContent = '';
+        const span = document.createElement('span');
+        span.style.color = '#ef4444';
+        span.textContent = message;
+        details.appendChild(span);
+    }
+
     function decode() {
         const token = input.value.trim();
-        if (!token) { headerOutput.textContent = ''; payloadOutput.textContent = ''; details.innerHTML = ''; return; }
+        details.textContent = '';
+
+        if (!token) {
+            headerOutput.textContent = '';
+            payloadOutput.textContent = '';
+            return;
+        }
+
         const parts = token.split('.');
-        if (parts.length !== 3) { headerOutput.textContent = 'Invalid JWT'; payloadOutput.textContent = ''; details.innerHTML = '<span style=\"color:#ef4444\">Token must have 3 parts separated by dots.</span>'; return; }
+        if (parts.length !== 3) {
+            headerOutput.textContent = 'Invalid JWT';
+            payloadOutput.textContent = '';
+            showError('Token must have 3 parts separated by dots.');
+            return;
+        }
+
         try {
-            const header = JSON.parse(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/')));
-            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+            const header = JSON.parse(decodeBase64Url(parts[0]));
+            const payload = JSON.parse(decodeBase64Url(parts[1]));
             headerOutput.textContent = JSON.stringify(header, null, 2);
             payloadOutput.textContent = JSON.stringify(payload, null, 2);
-            let html = '';
-            if (payload.exp) {
+
+            let hasDetails = false;
+            if (typeof payload.exp === 'number') {
                 const expDate = new Date(payload.exp * 1000);
-                const now = new Date();
-                const expired = expDate < now;
-                html += '<div style=\"margin-bottom:8px\"><strong>Expires:</strong> ' + expDate.toLocaleString() + (expired ? ' <span style=\"color:#ef4444\">(Expired)</span>' : ' <span style=\"color:#22c55e\">(Valid)</span>') + '</div>';
+                const expired = expDate < new Date();
+                appendDetailRow(
+                    'Expires',
+                    expDate.toLocaleString(),
+                    expired ? { text: '(Expired)', color: '#ef4444' } : { text: '(Valid)', color: '#22c55e' }
+                );
+                hasDetails = true;
             }
-            if (payload.iat) html += '<div style=\"margin-bottom:8px\"><strong>Issued:</strong> ' + new Date(payload.iat * 1000).toLocaleString() + '</div>';
-            if (payload.iss) html += '<div style=\"margin-bottom:8px\"><strong>Issuer:</strong> ' + payload.iss + '</div>';
-            if (payload.sub) html += '<div><strong>Subject:</strong> ' + payload.sub + '</div>';
-            details.innerHTML = html || '<span style=\"color:var(--color-text-tertiary)\">No additional details.</span>';
+            if (typeof payload.iat === 'number') {
+                appendDetailRow('Issued', new Date(payload.iat * 1000).toLocaleString());
+                hasDetails = true;
+            }
+            if (payload.iss !== undefined) {
+                appendDetailRow('Issuer', payload.iss);
+                hasDetails = true;
+            }
+            if (payload.sub !== undefined) {
+                appendDetailRow('Subject', payload.sub);
+                hasDetails = true;
+            }
+
+            if (!hasDetails) {
+                const empty = document.createElement('span');
+                empty.style.color = 'var(--color-text-tertiary)';
+                empty.textContent = 'No additional details.';
+                details.appendChild(empty);
+            }
         } catch (e) {
             headerOutput.textContent = 'Error decoding';
             payloadOutput.textContent = '';
-            details.innerHTML = '<span style=\"color:#ef4444\">' + e.message + '</span>';
+            showError(e.message);
         }
     }
 
