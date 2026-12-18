@@ -6,6 +6,7 @@ const App = (() => {
     const FAVORITES_KEY = 'utilify-favorites';
     const RECENTS_KEY = 'utilify-recents';
     const VIEW_KEY = 'utilify-view';
+    const PRESETS_KEY = 'utilify-presets';
 
     const CATEGORY_TITLES = {
         all: 'All Tools',
@@ -141,9 +142,16 @@ const App = (() => {
                 Toast.show(isFavorite(slug) ? 'Added to favorites' : 'Removed from favorites');
             });
 
+            const focusBtn = document.createElement('button');
+            focusBtn.type = 'button';
+            focusBtn.className = 'tool-pin-btn tool-focus-btn';
+            focusBtn.textContent = 'Focus (F)';
+            focusBtn.setAttribute('aria-pressed', 'false');
+            focusBtn.addEventListener('click', () => toggleFocusMode());
+
             const actionsWrap = document.createElement('div');
             actionsWrap.className = 'tool-header-actions';
-            actionsWrap.appendChild(pinBtn);
+            actionsWrap.append(focusBtn, pinBtn);
 
             rightCol.append(note, actionsWrap);
             grid.append(leftCol, rightCol);
@@ -545,13 +553,152 @@ const App = (() => {
         }
     }
 
+    // --- Saved Local Presets & Snippets (synced in Workspace Backup) ---
+    let currentToolPresetBridge = null;
+
+    function getPresets() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(PRESETS_KEY));
+            return Array.isArray(raw) ? raw : [];
+        } catch { return []; }
+    }
+
+    function savePreset(slug, name, state) {
+        const cleanName = String(name || '').trim();
+        if (!slug || !cleanName) throw new Error('Preset name is required.');
+        const list = getPresets();
+        const entry = {
+            id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+            slug,
+            name: cleanName.slice(0, 60),
+            state,
+            savedAt: new Date().toISOString()
+        };
+        list.unshift(entry);
+        try { localStorage.setItem(PRESETS_KEY, JSON.stringify(list.slice(0, 80))); } catch { /* ignore */ }
+        return entry;
+    }
+
+    function deletePreset(id) {
+        const next = getPresets().filter(p => p.id !== id);
+        try { localStorage.setItem(PRESETS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+    }
+
+    function openPresetsModal() {
+        const slug = getCurrentToolSlug();
+        openModal('utilify-presets-modal', 'Saved Presets', (body) => {
+            if (slug && currentToolPresetBridge) {
+                const form = document.createElement('form');
+                form.className = 'flex gap-sm';
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'input-field';
+                inp.placeholder = 'Name current settings (e.g. Editorial Hero Clamp)…';
+                inp.setAttribute('aria-label', 'Preset name');
+                const saveBtn = document.createElement('button');
+                saveBtn.type = 'submit';
+                saveBtn.className = 'btn btn-primary btn-sm';
+                saveBtn.textContent = 'Save';
+                form.append(inp, saveBtn);
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    if (!inp.value.trim()) return;
+                    savePreset(slug, inp.value, currentToolPresetBridge.getState());
+                    Toast.show('Preset saved locally');
+                    openPresetsModal();
+                });
+                body.appendChild(form);
+            }
+
+            const all = getPresets();
+            const filtered = slug ? all.filter(p => p.slug === slug) : all;
+            const listWrap = document.createElement('div');
+            if (!filtered.length) {
+                const p = document.createElement('p');
+                p.className = 'text-sm text-secondary';
+                p.textContent = slug
+                    ? 'No saved presets for this tool yet. Enter a name above to save your current configuration locally.'
+                    : 'No saved presets yet. Open tools like CSS Clamp, Cron Parser, CIDR Calculator, or Workflows to save reusable presets.';
+                listWrap.appendChild(p);
+            } else {
+                filtered.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'preset-row';
+                    const meta = document.createElement('div');
+                    meta.style.minWidth = '0';
+                    const title = document.createElement('div');
+                    title.className = 'text-sm';
+                    title.style.fontWeight = '600';
+                    title.textContent = item.name;
+                    const sub = document.createElement('div');
+                    sub.className = 'mono text-xs text-tertiary';
+                    const toolName = (typeof ToolRegistry !== 'undefined' && ToolRegistry.get(item.slug)?.name) || item.slug;
+                    sub.textContent = toolName;
+                    meta.append(title, sub);
+
+                    const btns = document.createElement('div');
+                    btns.className = 'flex gap-xs';
+                    const loadBtn = document.createElement('button');
+                    loadBtn.type = 'button';
+                    loadBtn.className = 'btn btn-secondary btn-sm';
+                    loadBtn.textContent = slug === item.slug ? 'Apply' : 'Open';
+                    loadBtn.addEventListener('click', () => {
+                        if (slug === item.slug && currentToolPresetBridge) {
+                            currentToolPresetBridge.applyState(item.state);
+                            Toast.show(`Applied "${item.name}"`);
+                            closeActiveModal();
+                        } else {
+                            const hash = `#state=${encodeHashState(item.state)}`;
+                            const prefix = window.location.pathname.includes('/pages/') ? '' : 'pages/';
+                            window.location.href = `${prefix}${item.slug}.html${hash}`;
+                        }
+                    });
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-ghost btn-sm';
+                    delBtn.textContent = 'Delete';
+                    delBtn.addEventListener('click', () => {
+                        deletePreset(item.id);
+                        Toast.show('Preset deleted');
+                        openPresetsModal();
+                    });
+                    btns.append(loadBtn, delBtn);
+                    row.append(meta, btns);
+                    listWrap.appendChild(row);
+                });
+            }
+            body.appendChild(listWrap);
+        });
+    }
+
+    function toggleFocusMode(forceState) {
+        if (!document.querySelector('.tool-container')) return;
+        const next = typeof forceState === 'boolean'
+            ? forceState
+            : !document.body.classList.contains('focus-mode');
+        document.body.classList.toggle('focus-mode', next);
+        const btn = document.querySelector('.tool-focus-btn');
+        if (btn) {
+            btn.classList.toggle('active', next);
+            btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+            btn.textContent = next ? 'Exit focus (F)' : 'Focus (F)';
+        }
+    }
+
     function mountShareButton(getState, applyState) {
+        currentToolPresetBridge = { getState, applyState };
         const restored = decodeHashState();
         if (restored && typeof applyState === 'function') {
             try { applyState(restored); } catch { /* ignore invalid state */ }
         }
         const actionsWrap = document.querySelector('.tool-header-actions');
         if (!actionsWrap || actionsWrap.querySelector('.tool-share-btn')) return;
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'tool-pin-btn';
+        saveBtn.textContent = 'Presets';
+        saveBtn.addEventListener('click', () => openPresetsModal());
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -571,7 +718,7 @@ const App = (() => {
                 Toast.show('Could not encode preset link');
             }
         });
-        actionsWrap.appendChild(btn);
+        actionsWrap.append(saveBtn, btn);
     }
 
     // --- Reusable Accessible Modal Helper ---
@@ -636,9 +783,10 @@ const App = (() => {
             const rows = [
                 ['Open Command Palette', ['Ctrl', 'K']],
                 ['Quick-open Search', ['/']],
+                ['Toggle Workbench Focus Mode', ['F']],
                 ['Open Shortcuts Cheat Sheet', ['?']],
                 ['Toggle Light / Dark Theme', ['Alt', 'T']],
-                ['Close Dialog or Menu', ['Esc']]
+                ['Close Dialog or Exit Focus', ['Esc']]
             ];
             const list = document.createElement('div');
             rows.forEach(([desc, keys]) => {
@@ -678,7 +826,8 @@ const App = (() => {
             theme,
             view,
             favorites: getFavorites(),
-            recents: getRecent()
+            recents: getRecent(),
+            presets: getPresets()
         };
     }
 
@@ -693,6 +842,12 @@ const App = (() => {
         if (Array.isArray(data.recents)) {
             const cleanRecents = data.recents.filter(s => typeof s === 'string').slice(0, 8);
             try { localStorage.setItem(RECENTS_KEY, JSON.stringify(cleanRecents)); } catch { /* ignore */ }
+        }
+        if (Array.isArray(data.presets)) {
+            const cleanPresets = data.presets
+                .filter(p => p && typeof p.slug === 'string' && typeof p.name === 'string')
+                .slice(0, 80);
+            try { localStorage.setItem(PRESETS_KEY, JSON.stringify(cleanPresets)); } catch { /* ignore */ }
         }
         if (data.view === 'grid' || data.view === 'list') {
             try { localStorage.setItem(VIEW_KEY, data.view); } catch { /* ignore */ }
@@ -713,7 +868,7 @@ const App = (() => {
 
             const summary = document.createElement('div');
             summary.className = 'mono text-xs text-tertiary';
-            summary.textContent = `${getFavorites().length} favorites · ${getRecent().length} recent tools`;
+            summary.textContent = `${getFavorites().length} favorites · ${getRecent().length} recent · ${getPresets().length} saved presets`;
 
             const actions = document.createElement('div');
             actions.className = 'flex flex-wrap gap-sm';
@@ -775,10 +930,17 @@ const App = (() => {
 
     function initGlobalShortcuts() {
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && activeModal) {
-                e.preventDefault();
-                closeActiveModal();
-                return;
+            if (e.key === 'Escape') {
+                if (activeModal) {
+                    e.preventDefault();
+                    closeActiveModal();
+                    return;
+                }
+                if (document.body.classList.contains('focus-mode')) {
+                    e.preventDefault();
+                    toggleFocusMode(false);
+                    return;
+                }
             }
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
             const editing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
@@ -787,6 +949,9 @@ const App = (() => {
             if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 e.preventDefault();
                 openShortcutsModal();
+            } else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && document.querySelector('.tool-container')) {
+                e.preventDefault();
+                toggleFocusMode();
             } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 't') {
                 e.preventDefault();
                 if (typeof Theme !== 'undefined') {
@@ -795,6 +960,26 @@ const App = (() => {
                 }
             }
         });
+    }
+
+    function initOfflineNotice() {
+        let banner = null;
+        const sync = () => {
+            const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+            if (offline && !banner) {
+                banner = document.createElement('div');
+                banner.className = 'offline-banner';
+                banner.setAttribute('role', 'status');
+                banner.textContent = 'Offline mode — running locally from your browser cache.';
+                document.body.appendChild(banner);
+            } else if (!offline && banner) {
+                banner.remove();
+                banner = null;
+            }
+        };
+        window.addEventListener('offline', sync);
+        window.addEventListener('online', sync);
+        sync();
     }
 
     function initPwaInstall() {
@@ -831,6 +1016,7 @@ const App = (() => {
         Transitions.init();
         initHomepage();
         initGlobalShortcuts();
+        initOfflineNotice();
         initPwaInstall();
         registerServiceWorker();
     }
@@ -842,6 +1028,11 @@ const App = (() => {
         encodeHashState,
         decodeHashState,
         mountShareButton,
+        toggleFocusMode,
+        getPresets,
+        savePreset,
+        deletePreset,
+        openPresetsModal,
         openShortcutsModal,
         openBackupModal,
         buildWorkspaceBackup,

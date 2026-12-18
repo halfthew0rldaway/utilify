@@ -2971,3 +2971,61 @@
     display: none;
 }
 
+/* ===================== */
+/*   WORKBENCH FOCUS     */
+/*   MODE & OFFLINE BAR  */
+/* ===================== */
+body.focus-mode .site-header,
+body.focus-mode .site-footer,
+body.focus-mode .related-tools-section,
+body.focus-mode .tool-header p,
+body.focus-mode .tool-header .back-link {
+    display: none;
+}
+
+body.focus-mode .tool-header {
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+body.focus-mode .tool-header h1 {
+    font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+}
+
+body.focus-mode .container {
+    max-width: 100%;
+}
+
+.offline-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: var(--z-toast);
+    padding: 8px 16px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    border: 1px solid var(--color-border-hover);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    box-shadow: var(--shadow-lg);
+    max-width: calc(100vw - 2rem);
+    text-align: center;
+}
+
+.preset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.preset-row:last-child {
+    border-bottom: none;
+}
+
+

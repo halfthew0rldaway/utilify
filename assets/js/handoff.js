@@ -283,12 +283,32 @@ const UtilifyShared = (() => {
             return [
                 { slug: 'metadata-scrubber', label: 'Metadata & AI Scrubber' },
                 { slug: 'image-compressor', label: 'Image Compressor' },
+                { slug: 'color-extractor', label: 'Image Color Extractor' },
                 { slug: 'screenshot-frame', label: 'Screenshot Studio' },
                 { slug: 'watermark-studio', label: 'Watermark & Proofing Studio' },
                 { slug: 'image-redactor', label: 'Screenshot Redactor' },
                 { slug: 'social-resizer', label: 'Social Media Resizer' },
                 { slug: 'favicon-generator', label: 'Favicon & App Icon Pack' },
                 { slug: 'images-to-pdf', label: 'Images to PDF' }
+            ];
+        }
+        if (type === 'application/pdf' || name.endsWith('.pdf')) {
+            return [
+                { slug: 'pdf-splitter', label: 'PDF Page Splitter' },
+                { slug: 'local-encryptor', label: 'Local File Encryptor' },
+                { slug: 'file-compressor', label: 'ZIP & Gzip Compressor' }
+            ];
+        }
+        if (name.endsWith('.sql')) {
+            return [
+                { slug: 'sql-formatter', label: 'SQL Formatter' },
+                { slug: 'secret-redactor', label: 'PII & Secret Redactor' }
+            ];
+        }
+        if (name.endsWith('.env') || name.startsWith('.env')) {
+            return [
+                { slug: 'env-diff', label: '.env Diff & Sanitizer' },
+                { slug: 'secret-redactor', label: 'PII & Secret Redactor' }
             ];
         }
         if (type.startsWith('video/') || type.startsWith('audio/')) {
@@ -420,7 +440,38 @@ const UtilifyShared = (() => {
         });
     }
 
-    document.addEventListener('DOMContentLoaded', initGlobalDrop);
+    // --- Ephemeral Cross-Tool Text Handoff (sessionStorage, 5-min TTL, auto-deleted on read) ---
+    function sendText(targetSlug, text) {
+        if (!targetSlug) return false;
+        const key = `utilify-handoff-text:${targetSlug}`;
+        try {
+            sessionStorage.setItem(key, JSON.stringify({ text: String(text || ''), createdAt: Date.now() }));
+        } catch {
+            return false;
+        }
+        const prefix = (typeof window !== 'undefined' && window.location.pathname.includes('/pages/')) ? '' : 'pages/';
+        if (typeof window !== 'undefined') window.location.href = `${prefix}${targetSlug}.html`;
+        return true;
+    }
 
-    return { buildZip, sendFile, consumeFile, mountCurtain, suggestToolsForFile };
+    function consumeText(slug) {
+        if (!slug || typeof sessionStorage === 'undefined') return null;
+        const key = `utilify-handoff-text:${slug}`;
+        try {
+            const raw = sessionStorage.getItem(key);
+            if (!raw) return null;
+            sessionStorage.removeItem(key);
+            const parsed = JSON.parse(raw);
+            if (!parsed || Date.now() - parsed.createdAt > TTL_MS) return null;
+            return parsed.text;
+        } catch {
+            return null;
+        }
+    }
+
+    if (typeof document !== 'undefined') {
+        document.addEventListener('DOMContentLoaded', initGlobalDrop);
+    }
+
+    return { buildZip, sendFile, consumeFile, sendText, consumeText, mountCurtain, suggestToolsForFile };
 })();

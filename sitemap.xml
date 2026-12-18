@@ -51,4 +51,12 @@
   <url><loc>pages/yaml-json.html</loc></url>
   <url><loc>pages/totp-generator.html</loc></url>
   <url><loc>pages/chmod-calculator.html</loc></url>
+  <url><loc>pages/env-diff.html</loc></url>
+  <url><loc>pages/cidr-calculator.html</loc></url>
+  <url><loc>pages/sql-formatter.html</loc></url>
+  <url><loc>pages/jwt-signer.html</loc></url>
+  <url><loc>pages/escape-workbench.html</loc></url>
+  <url><loc>pages/color-extractor.html</loc></url>
+  <url><loc>pages/screen-recorder.html</loc></url>
+  <url><loc>pages/pdf-splitter.html</loc></url>
 </urlset>

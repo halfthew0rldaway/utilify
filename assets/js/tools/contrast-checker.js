@@ -74,5 +74,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isValidHex(bgInput.value)) bgPicker.value = normalizeHex(bgInput.value);
         sync();
     });
+    if (typeof UtilifyShared !== 'undefined' && typeof UtilifyShared.consumeText === 'function') {
+        const raw = UtilifyShared.consumeText('contrast-checker');
+        if (raw) {
+            try {
+                const pair = JSON.parse(raw);
+                if (isValidHex(pair.fg)) { fgInput.value = normalizeHex(pair.fg); fgPicker.value = normalizeHex(pair.fg); }
+                if (isValidHex(pair.bg)) { bgInput.value = normalizeHex(pair.bg); bgPicker.value = normalizeHex(pair.bg); }
+                Toast.show('Loaded extracted color pair');
+            } catch { /* ignore */ }
+        }
+    }
     sync();
 });

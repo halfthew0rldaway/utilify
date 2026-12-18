@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.0.0 — 2026-12-18 (58 Local-First Tools, Focus Mode, Saved Presets & Public HTTPS)
+- **8 New Local-First Tools:** Added `.env` Diff & Sanitizer (`env-diff`), CIDR Subnet Calculator (`cidr-calculator`), SQL Formatter (`sql-formatter`), JWT Signer & Verifier (`jwt-signer` with Web Crypto HS256/384/512), Escape & Unescape Workbench (`escape-workbench`), Image Color Extractor (`color-extractor`), Screen & Voice Recorder (`screen-recorder`), and PDF Page Splitter (`pdf-splitter`).
+- **Platform Upgrades:** Added Workbench Focus Mode (`F` shortcut + header toggle), Local Saved Presets drawer (synced inside Workspace Backup/Restore JSON), ephemeral Cross-Tool Text Handoff (`UtilifyShared.sendText`/`consumeText`), and a real offline-only cache status notice (`navigator.onLine`).
+- **Service Worker:** Bumped shell cache to `utilify-shell-v6.0.0`.
+
 ## 5.1.0 — 2026-12-18 (Editorial Motion, LayeredText & Component Craft)
 - **Editorial `LayeredText` Kinetic Typography (`assets/js/layered-text.js`):** Added an accessible, dependency-free vertical stacked-slot kinetic typography module honoring `Instrument Serif` + italic signal-red inflection, keyboard focus, touch toggle, `AbortController` teardown, and `prefers-reduced-motion` fallback — integrated with restraint on the hero italic pivot (`build, write,`) and editorial section headings.
 - **Scroll Choreography & Tactile Materiality:** Added ultra-subtle inline SVG print paper grain, scroll-linked masthead elevation (`.site-header.is-scrolled`), gliding `.nav-indicator` underline in `.site-nav`, subtle opposing desktop scroll depth on the Featured spread, and top-edge hairline pointer luminance on `.surface-sheen` cards.

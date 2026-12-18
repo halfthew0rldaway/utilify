@@ -111,4 +111,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (target && target.textContent) App.copyText(target.textContent, 'Copied');
         });
     });
+
+    if (typeof UtilifyShared !== 'undefined' && typeof UtilifyShared.consumeText === 'function') {
+        const handed = UtilifyShared.consumeText('jwt-decoder');
+        if (handed) {
+            input.value = handed;
+            decode();
+            Toast.show('Loaded JWT from Signer');
+        }
+    }
 });

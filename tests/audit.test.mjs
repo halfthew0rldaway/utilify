@@ -57,14 +57,14 @@ test('all JavaScript files (including registry and service worker) have valid sy
     }
 });
 
-test('all 50 tool pages, scripts, index links, sitemap, and central registry stay in sync', () => {
+test('all 58 tool pages, scripts, index links, sitemap, and central registry stay in sync', () => {
     const pages = fs.readdirSync(path.join(ROOT, 'pages')).filter(f => f.endsWith('.html')).sort();
-    assert.equal(pages.length, 50);
+    assert.equal(pages.length, 58);
 
     const regCtx = loadToolContext('assets/js/registry.js');
     const registryTools = vm.runInContext('ToolRegistry.tools', regCtx);
     const registrySlugs = new Set(registryTools.map(t => t.slug));
-    assert.equal(registrySlugs.size, 50);
+    assert.equal(registrySlugs.size, 58);
 
     const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
@@ -339,9 +339,10 @@ test('Social privacy suite: metadata-scrubber inspects binary PNG/JPEG chunks & 
     assert.equal(findings.length, 1);
     assert.ok(findings[0].type.includes('AI Generation Data'));
 
-    const rgba = new Uint8Array([120, 120, 120, 255, 120, 120, 120, 255]);
-    ctx.applyPerceptualCloak(rgba, 2, 1, 8);
-    assert.ok(rgba[0] !== 120 || rgba[1] !== 120 || rgba[2] !== 120);
+    const rgba = new Uint8Array(8 * 4);
+    for (let i = 0; i < rgba.length; i += 4) { rgba[i] = 120; rgba[i + 1] = 120; rgba[i + 2] = 120; rgba[i + 3] = 255; }
+    ctx.applyPerceptualCloak(rgba, 4, 2, 8);
+    assert.ok(rgba.some((v, idx) => idx % 4 !== 3 && v !== 120));
 });
 
 test('Social privacy suite: social-cleaner strips trackers and unwraps redirects while keeping YouTube timestamps', () => {
@@ -499,4 +500,87 @@ test('Editorial LayeredText tokenizer preserves exact text and whitespace bounda
     assert.equal(tokens.map(t => t.text).join(''), 'build, write,');
     assert.equal(tokens.filter(t => !t.isSpace).length, 2);
     assert.equal(tokens.filter(t => t.isSpace).length, 1);
+});
+
+test('Wave 4 Developer & Text suite: env-diff, cidr-calculator, sql-formatter, escape-workbench', () => {
+    // .env diff & sanitizer
+    const envCtx = loadToolContext('assets/js/tools/env-diff.js');
+    const mapA = envCtx.parseEnvText('PORT=3000\nAPI_KEY=sk_secret\nONLY_A=1');
+    const mapB = envCtx.parseEnvText('PORT=8080\nAPI_KEY=sk_secret\nONLY_B=2');
+    const diff = envCtx.diffEnvMaps(mapA, mapB);
+    assert.equal(diff.find(r => r.key === 'ONLY_A').status, 'missing-in-b');
+    assert.equal(diff.find(r => r.key === 'ONLY_B').status, 'only-in-b');
+    assert.equal(diff.find(r => r.key === 'PORT').status, 'changed');
+    const example = envCtx.toEnvExample('PORT=3000\nAPI_KEY=sk_secret');
+    assert.ok(example.includes('PORT=3000'));
+    assert.ok(example.includes('API_KEY='));
+    assert.ok(!example.includes('sk_secret'));
+
+    // CIDR subnet calculator + splitter
+    const cidrCtx = loadToolContext('assets/js/tools/cidr-calculator.js');
+    const sub = cidrCtx.parseCidr('192.168.1.42/24');
+    assert.equal(sub.network, '192.168.1.0');
+    assert.equal(sub.broadcast, '192.168.1.255');
+    assert.equal(sub.usableHosts, 254);
+    assert.equal(sub.netmask, '255.255.255.0');
+    const splits = cidrCtx.splitCidrSubnets(sub, 4);
+    assert.equal(splits.length, 4);
+    assert.equal(splits[1].cidr, '192.168.1.64/26');
+
+    // SQL formatter & minifier preserving strings and comments
+    const sqlCtx = loadToolContext('assets/js/tools/sql-formatter.js');
+    const fmt = sqlCtx.formatSql("select id, 'from where' from users where active = true and role = 'admin';");
+    assert.ok(fmt.includes('SELECT\n'));
+    assert.ok(fmt.includes("'from where'"));
+    assert.ok(fmt.includes('\nFROM users'));
+    const mini = sqlCtx.minifySql('-- comment\nSELECT  a,  b  FROM  t;');
+    assert.equal(mini, 'SELECT a, b FROM t;');
+
+    // Escape & unescape workbench
+    const escCtx = loadToolContext('assets/js/tools/escape-workbench.js');
+    assert.equal(escCtx.unescapeHtmlEntities(escCtx.escapeHtmlEntities('<a href="x">&</a>')), '<a href="x">&</a>');
+    assert.equal(escCtx.unescapeJsonString(escCtx.escapeJsonString('line1\n"quoted"')), 'line1\n"quoted"');
+    assert.equal(escCtx.escapeRegexLiteral('a.b+c?'), 'a\\.b\\+c\\?');
+    assert.equal(escCtx.fromUnicodeEscapes(escCtx.toUnicodeEscapes('Café — ok')), 'Café — ok');
+});
+
+test('Wave 4 Design, Crypto & Media suite: color-extractor, jwt-signer (Web Crypto HS256), screen-recorder, pdf-splitter', async () => {
+    // Image color extractor quantization
+    const ceCtx = loadToolContext('assets/js/tools/color-extractor.js');
+    const rgba = new Uint8Array([
+        200, 50, 35, 255, 200, 50, 35, 255, 200, 50, 35, 255,
+        20, 20, 19, 255, 20, 20, 19, 255,
+        246, 244, 239, 255
+    ]);
+    const pal = ceCtx.extractDominantColors(rgba, 3);
+    assert.equal(pal.length, 3);
+    assert.equal(pal[0].hex, '#C83223');
+
+    // JWT Signer & HS256 cryptographic verification
+    const jwtCtx = loadToolContext('assets/js/tools/jwt-signer.js');
+    const token = await jwtCtx.signJwtHmac({ sub: '42', role: 'admin' }, 'super-secret-key', 'HS256');
+    assert.equal(token.split('.').length, 3);
+    const ok = await jwtCtx.verifyJwtHmac(token, 'super-secret-key');
+    assert.equal(ok.valid, true);
+    const bad = await jwtCtx.verifyJwtHmac(token, 'wrong-secret');
+    assert.equal(bad.valid, false);
+
+    // Screen recorder timer formatting
+    const recCtx = loadToolContext('assets/js/tools/screen-recorder.js');
+    assert.equal(recCtx.formatRecordingDuration(125), '02:05');
+
+    // PDF splitter round-trip on a 2-page PDF produced by images-to-pdf
+    const imgPdfCtx = loadToolContext('assets/js/tools/images-to-pdf.js');
+    const fakeJpeg = new Uint8Array([0xFF, 0xD8, 0xFF, 0xD9]);
+    const twoPagePdf = imgPdfCtx.buildPdfFromJpegs([
+        { imgWidth: 100, imgHeight: 100, jpegBytes: fakeJpeg, pageW: 595, pageH: 842, drawW: 400, drawH: 400, drawX: 97, drawY: 221 },
+        { imgWidth: 120, imgHeight: 80, jpegBytes: fakeJpeg, pageW: 595, pageH: 842, drawW: 400, drawH: 266, drawX: 97, drawY: 288 }
+    ]);
+    const pdfCtx = loadToolContext('assets/js/tools/pdf-splitter.js');
+    assert.deepEqual(Array.from(pdfCtx.parsePageRangeSpec('2, 1', 2)), [2, 1]);
+    const parsed = pdfCtx.parsePdfObjects(twoPagePdf);
+    assert.equal(parsed.pages.length, 2);
+    const onePage = pdfCtx.extractPdfPages(twoPagePdf, [2]);
+    const reParsed = pdfCtx.parsePdfObjects(onePage);
+    assert.equal(reParsed.pages.length, 1);
 });

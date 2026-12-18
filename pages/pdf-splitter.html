@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Page Inspector &amp; Splitter — Utilify</title>
+    <meta name="description" content="Inspect PDF metadata and page counts, extract or reorder page ranges, and export a clean local PDF with zero server uploads.">
+    <meta name="theme-color" content="#F6F4EF">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/global.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animations.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23141413'/><text x='50' y='70' text-anchor='middle' font-family='Georgia,serif' font-size='58' fill='%23F6F4EF'>U</text></svg>">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="site-logo">Utilify</a>
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="../index.html#all-tools" class="nav-link">Tools</a>
+                <a href="workflows.html" class="nav-link">Workflows</a>
+                <a href="../index.html#privacy" class="nav-link">Privacy</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="nav-link" onclick="CommandPalette.open()" aria-label="Search tools">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Search</span>
+                </button>
+                <button type="button" class="theme-toggle" aria-label="Toggle theme">
+                    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+                <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div id="mobile-drawer" class="mobile-drawer">
+        <nav aria-label="Mobile navigation">
+            <a href="../index.html#all-tools">Tools</a>
+            <a href="workflows.html">Workflows</a>
+            <a href="../index.html#privacy">Privacy</a>
+        </nav>
+    </div>
+
+    <main id="main-content" class="container">
+        <div class="tool-header reveal">
+            <a href="../index.html" class="back-link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Back to tools</a>
+            <h1>PDF Page Splitter</h1>
+            <p>Inspect page count and structure, select or reorder exact page ranges (e.g. 1, 3-5, or reverse), and extract a new PDF locally without uploading sensitive files.</p>
+        </div>
+
+        <div class="tool-container reveal">
+            <div class="workbench-split-sidebar">
+                <div class="panel">
+                    <div class="panel-header"><h3>Extraction Range</h3></div>
+                    <div class="panel-body flex flex-col gap-md">
+                        <div>
+                            <label class="label" for="pdf-range">Pages to extract (1-based)</label>
+                            <input type="text" id="pdf-range" class="input-field mono" placeholder="e.g. 1, 3-5" disabled>
+                        </div>
+                        <div class="flex flex-wrap gap-xs">
+                            <button type="button" class="btn btn-secondary btn-sm" id="pdf-sel-all" disabled>All</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="pdf-sel-odd" disabled>Odd</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="pdf-sel-even" disabled>Even</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="pdf-sel-reverse" disabled>Reverse</button>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="pdf-extract-btn" disabled>Extract &amp; Download PDF</button>
+                        <div id="pdf-error" class="form-error" role="alert" style="display:none"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-md">
+                    <div class="drop-zone" id="pdf-dropzone" tabindex="0" role="button" aria-label="Drop or select a PDF file">
+                        <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" style="display:none">
+                        <p style="font-weight:600;margin-bottom:4px">Drop a PDF document here or click to browse</p>
+                        <p class="text-sm text-secondary">Works on unencrypted standard PDF 1.x files—ideal for statements, scans, and Images-to-PDF exports.</p>
+                    </div>
+
+                    <div id="pdf-info-panel" class="panel" style="display:none">
+                        <div class="panel-header">
+                            <h3 id="pdf-filename">Document</h3>
+                            <span id="pdf-version" class="mono text-xs text-tertiary"></span>
+                        </div>
+                        <div class="panel-body flex flex-col gap-md">
+                            <div class="grid-3">
+                                <div class="stat-card">
+                                    <span class="stat-label">Pages Detected</span>
+                                    <span class="stat-value mono" id="pdf-page-count">0</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-label">File Size</span>
+                                    <span class="stat-value mono" id="pdf-file-size">0 KB</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-label">Selected Output</span>
+                                    <span class="stat-value mono" id="pdf-selected-count">0</span>
+                                </div>
+                            </div>
+                            <div id="pdf-pages-list" class="flex flex-wrap gap-xs"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer"><div class="container"><div class="footer-inner"><p>&copy; 2026 Utilify</p></div></div></footer>
+    <div id="command-overlay" class="command-overlay" role="dialog" aria-modal="true" aria-label="Command palette"><div class="command-palette"><div class="command-input-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" class="command-input" placeholder="Search tools…" aria-label="Search tools" autocomplete="off"></div><div class="command-results"></div><div class="command-footer"><span><kbd>↑↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div></div></div>
+
+    <script src="../assets/js/theme.js"></script>
+    <script src="../assets/js/toast.js"></script>
+    <script src="../assets/js/registry.js"></script>
+    <script src="../assets/js/search.js"></script>
+    <script src="../assets/js/transitions.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/handoff.js"></script>
+    <script src="../assets/js/tools/pdf-splitter.js"></script>
+</body>
+</html>

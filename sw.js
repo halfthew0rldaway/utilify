@@ -1,4 +1,4 @@
-const CACHE_NAME = 'utilify-shell-v5.1.0';
+const CACHE_NAME = 'utilify-shell-v6.0.0';
 const SHELL_ASSETS = [
     './',
     './index.html',
